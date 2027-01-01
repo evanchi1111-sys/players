@@ -1,6 +1,7 @@
 import { ORGANIZER_EMAIL, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { resolveStage } from './bracket.js?v=20261029s';
-import { avatar, titleChip, openPersonEditor, peopleApi, demoPeopleApi, profileOf, resultsApi, demoResultsApi, archiveApi, resultsHtml, batchesOf, SYSTEM_LABEL, DIVISION_LABEL } from './people.js?v=20261103a';
+import { avatar, titleChip, openPersonEditor, peopleApi, demoPeopleApi, profileOf, resultsApi, demoResultsApi, archiveApi, resultsHtml, batchesOf, SYSTEM_LABEL, DIVISION_LABEL } from './people.js?v=20270101a';
+import { openAccess, checkAccess, subscribeChanges } from './access.js?v=20270101a';
 
 const demo = new URLSearchParams(location.search).has('demo');
 const SYSTEMS = { singles: '單打賽', doubles: '雙打賽', team: '團體賽' };
@@ -95,7 +96,7 @@ function activeEvents({ sg, sgMatches, sgDivs, teams, dscMatches, tlPlayers, tlM
 }
 async function createSupabaseBackend() {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const sb = await openAccess(createClient, SUPABASE_URL, SUPABASE_ANON_KEY);
   const people = peopleApi(sb);
   const results = resultsApi(sb);
   const archive = archiveApi(sb);
@@ -116,6 +117,7 @@ async function createSupabaseBackend() {
         rows(sb.from('sg_divisions').select('*')),
         rows(sb.from('matches').select('division, status')),
         rows(sb.from('tl_matches').select('status')),
+        checkAccess(),
       ]);
       const teamName = Object.fromEntries(tlTeams.map((t) => [t.id, t.name]));
       return {
@@ -136,10 +138,7 @@ async function createSupabaseBackend() {
     // 撤銷成績時，同一批的封存結果也一起刪掉
     removeBatch: async (s, d, y, e) => { await results.removeBatch(s, d, y, e); await archive.removeBatch(s, d, y, e); },
     uploadPhoto: (blob) => people.upload(blob),
-    subscribe(onChange) {
-      const channel = sb.channel('people-hub').on('postgres_changes', { event: '*', schema: 'public', table: 'people' }, onChange).subscribe();
-      return () => sb.removeChannel(channel);
-    },
+    subscribe: (onChange) => subscribeChanges(['people'], onChange),
     async getUser() { const { data } = await sb.auth.getSession(); return data.session?.user ?? null; },
     onAuthChange(cb) { sb.auth.onAuthStateChange((_e, session) => cb(session?.user ?? null)); },
     async signIn(password) {

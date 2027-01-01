@@ -1,5 +1,7 @@
 // 賽事照片（英雄榜專用）：資料表 event_media ＋ 儲存桶 event-media。
 // 每張照片存兩份：大圖（長邊 1600px，點開看）與縮圖（長邊 480px，列表用），省流量。
+import { signPhotos, photoSrc } from './access.js?v=20270101a';
+
 export const MEDIA_BUCKET = 'event-media';
 export const MAX_PER_EVENT = 30;
 
@@ -33,7 +35,8 @@ export function mediaApi(sb) {
     async load() {
       const { data, error } = await sb.from('event_media').select('*').order('created_at');
       if (error) return [];
-      return data.map((r) => ({ id: r.id, year: r.year, event: r.event, url: pub(r.path), thumb: pub(r.thumb_path), path: r.path, thumb_path: r.thumb_path, caption: r.caption, is_cover: r.is_cover, created_at: r.created_at }));
+      await signPhotos(data.flatMap((r) => [pub(r.path), pub(r.thumb_path)]));
+      return data.map((r) => ({ id: r.id, year: r.year, event: r.event, url: photoSrc(pub(r.path)), thumb: photoSrc(pub(r.thumb_path)), path: r.path, thumb_path: r.thumb_path, caption: r.caption, is_cover: r.is_cover, created_at: r.created_at }));
     },
     async add(year, event, full, thumb) {
       const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);

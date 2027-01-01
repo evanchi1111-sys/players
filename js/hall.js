@@ -1,8 +1,9 @@
 // 英雄榜：彙整各年度、各項比賽的冠軍、亞軍、季軍（資料來自「存入選手成績」寫進 results 資料表）。
-// 任何人都可以瀏覽（results、people 資料表本來就是公開可讀），不需要登入；主辦登入後才會多出導覽列。
+// 有專屬連結的同事都可以瀏覽，不需要登入；主辦登入後才會多出導覽列。
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ORGANIZER_EMAIL } from './config.js';
-import { mediaApi, demoMediaApi, demoPhoto, resizeImage, MAX_PER_EVENT } from './media.js?v=20261102b';
-import { avatar, profileOf, peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi, SYSTEM_LABEL, DIVISION_LABEL, PLACE_LABEL } from './people.js?v=20261103a';
+import { mediaApi, demoMediaApi, demoPhoto, resizeImage, MAX_PER_EVENT } from './media.js?v=20270101a';
+import { avatar, profileOf, peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi, SYSTEM_LABEL, DIVISION_LABEL, PLACE_LABEL } from './people.js?v=20270101a';
+import { openAccess } from './access.js?v=20270101a';
 
 const demo = new URLSearchParams(location.search).has('demo');
 const app = document.getElementById('app');
@@ -85,7 +86,7 @@ async function load() {
     return;
   }
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const sb = await openAccess(createClient, SUPABASE_URL, SUPABASE_ANON_KEY);
   const media = mediaApi(sb);
   api = {
     media,
