@@ -1,6 +1,6 @@
 import { ORGANIZER_EMAIL, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { resolveStage } from './bracket.js?v=20261029s';
-import { avatar, titleChip, openPersonEditor, peopleApi, demoPeopleApi, profileOf, resultsApi, demoResultsApi, archiveApi, resultsHtml, batchesOf, SYSTEM_LABEL, DIVISION_LABEL } from './people.js?v=20270101a';
+import { avatar, titleChip, openPersonEditor, peopleApi, demoPeopleApi, profileOf, resultsApi, demoResultsApi, archiveApi, resultsHtml, batchesOf, SYSTEM_LABEL, DIVISION_LABEL } from './people.js?v=20270102a';
 import { openAccess, checkAccess, subscribeChanges } from './access.js?v=20270101a';
 
 const demo = new URLSearchParams(location.search).has('demo');

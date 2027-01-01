@@ -1,8 +1,8 @@
 // 英雄榜：彙整各年度、各項比賽的冠軍、亞軍、季軍（資料來自「存入選手成績」寫進 results 資料表）。
 // 有專屬連結的同事都可以瀏覽，不需要登入；主辦登入後才會多出導覽列。
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ORGANIZER_EMAIL } from './config.js';
-import { mediaApi, demoMediaApi, demoPhoto, resizeImage, MAX_PER_EVENT } from './media.js?v=20270101a';
-import { avatar, profileOf, peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi, SYSTEM_LABEL, DIVISION_LABEL, PLACE_LABEL } from './people.js?v=20270101a';
+import { mediaApi, demoMediaApi, demoPhoto, resizeImage, MAX_PER_EVENT } from './media.js?v=20270102a';
+import { avatar, profileOf, peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi, SYSTEM_LABEL, DIVISION_LABEL, PLACE_LABEL } from './people.js?v=20270102a';
 import { openAccess } from './access.js?v=20270101a';
 
 const demo = new URLSearchParams(location.search).has('demo');

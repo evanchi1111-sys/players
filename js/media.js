@@ -42,7 +42,7 @@ export function mediaApi(sb) {
       const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
       const path = `${year}/${id}.jpg`;
       const thumb_path = `${year}/${id}_t.jpg`;
-      const opts = { contentType: 'image/jpeg', cacheControl: '31536000' };
+      const opts = { contentType: 'image/jpeg', cacheControl: '3600' };
       const a = await sb.storage.from(MEDIA_BUCKET).upload(path, full, opts);
       if (a.error) throw friendly(a.error);
       const b = await sb.storage.from(MEDIA_BUCKET).upload(thumb_path, thumb, opts);
